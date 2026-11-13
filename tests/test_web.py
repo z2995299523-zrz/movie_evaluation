@@ -122,6 +122,16 @@ class WebTests(unittest.TestCase):
         self.assertTrue(styles.headers['content-type'].startswith('text/css'))
         self.assertIn('.web-account-trigger', styles.text)
 
+    def test_public_security_filing_is_shown_at_page_bottom(self):
+        page = self.client.get('/').text
+        footer = page.index('<footer class="site-beian">')
+        self.assertLess(footer, page.index('</body>'))
+        self.assertIn('href="https://beian.mps.gov.cn/#/query/webSearch?code=32059002008729"', page[footer:])
+        self.assertIn('苏公网安备32059002008729号', page[footer:])
+        icon = self.client.get('/web/beian.png')
+        self.assertEqual(icon.status_code, 200)
+        self.assertEqual(icon.headers['content-type'], 'image/png')
+
     def test_own_password_requires_current_password_and_revokes_all_sessions(self):
         csrf = self.login()
         second_device, _ = self.user_client("me", "long-password-for-tests")

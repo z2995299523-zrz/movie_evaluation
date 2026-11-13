@@ -78,6 +78,8 @@ window.MovieReviewWeb = (() => {
         <div class="web-login-caption">${icon('lock')} 私人档案 · 仅你可见</div>
         <small class="web-field-help">首次使用或忘记密码？请联系管理员开通账户或重置密码。</small>
       </form></div>`;
+    const beian = document.querySelector('.site-beian');
+    if (beian) overlay.append(beian.cloneNode(true));
     document.body.append(overlay);
     const previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     const wrapper = document.querySelector('.app-wrapper'); const previousInert = wrapper.inert; wrapper.inert = true;

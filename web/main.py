@@ -36,6 +36,11 @@ from web.request_limits import RequestBodyLimits
 
 ROOT = Path(__file__).resolve().parents[1]
 COOKIE_NAME = "movie_review_session"
+BEIAN_FOOTER = (
+    '<footer class="site-beian"><a href="https://beian.mps.gov.cn/#/query/webSearch?code=32059002008729" '
+    'rel="noreferrer" target="_blank"><img src="/web/beian.png" alt="" width="18" height="20">'
+    '<span>苏公网安备32059002008729号</span></a></footer>\n'
+)
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = MAX_ARCHIVE_IMAGE_PIXELS
 
@@ -254,6 +259,7 @@ def create_app(data_dir: Path | None = None, *, secure_cookie: bool = True) -> F
         html = html.replace("</head>", '<link rel="stylesheet" href="/web/account.css">\n</head>', 1)
         html = html.replace("<script>", '<script src="/web/client.js"></script>\n'
                             f'<script nonce="{request.state.csp_nonce}">', 1)
+        html = html.replace("</body>", BEIAN_FOOTER + "</body>", 1)
         return HTMLResponse(html)
 
     @application.get("/web/client.js")
@@ -263,6 +269,10 @@ def create_app(data_dir: Path | None = None, *, secure_cookie: bool = True) -> F
     @application.get("/web/account.css")
     def account_styles():
         return FileResponse(ROOT / "web" / "account.css", media_type="text/css")
+
+    @application.get("/web/beian.png")
+    def beian_icon():
+        return FileResponse(ROOT / "web" / "beian.png", media_type="image/png")
 
     @application.post("/api/auth/login")
     def login(body: Credentials, request: Request):

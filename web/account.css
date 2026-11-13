@@ -146,6 +146,14 @@
 .web-login-submit { width: 100%; min-height: 46px; justify-content: center; margin-top: 8px; }
 .web-login-caption { display: flex; gap: 6px; align-items: center; justify-content: center; color: #a8979e; font-size: .75rem; margin-top: 20px; }
 .web-login-caption .web-icon { width: 14px; height: 14px; flex-basis: 14px; }
+.site-beian { padding: 0 16px 28px; text-align: center; font-size: .75rem; line-height: 20px; }
+.site-beian a { display: inline-flex; align-items: center; gap: 6px; color: #a8979e; text-decoration: none; }
+.site-beian a:hover { color: #f3ede5; }
+.site-beian a:focus-visible { outline: 2px solid #d6b06a; outline-offset: 3px; border-radius: 4px; }
+.site-beian img { width: 18px; height: 20px; flex: none; }
+.web-login { flex-direction: column; }
+.web-login-card { margin: auto 0; }
+.web-login .site-beian { flex: none; padding: 16px 0 0; }
 .web-mode :is(.web-account-trigger,.web-menu-item,.web-close,.web-back,.web-shortcut,.web-recent-row,.web-user-row,.web-password-toggle,.web-toggle):focus-visible { outline: 2px solid #d6b06a; outline-offset: 3px; }
 @media (max-width: 700px) {
   .web-mode .app-header { gap: 16px 8px; align-items: center; }
