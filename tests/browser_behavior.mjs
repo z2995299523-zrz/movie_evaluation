@@ -650,7 +650,8 @@ try {
       closeModal();
       return {memories: document.querySelectorAll('#memoryList .memory-card').length, viewportHeight: window.innerHeight,
         gridTop: Math.round(document.getElementById('movieGrid').getBoundingClientRect().top + window.scrollY),
-        statsHeight: height('#statsBar'), smallestHeaderButton: Math.min(...[...document.querySelectorAll('.header-actions .btn')].map(button => Math.round(button.getBoundingClientRect().height))),
+        statsHeight: height('#statsBar'), smallestHeaderButton: Math.min(...[...document.querySelectorAll('.header-actions .btn')]
+          .filter(button => button.getClientRects().length).map(button => Math.round(button.getBoundingClientRect().height))),
         searchFont: fontSize('#searchInput'), filterFont: fontSize('#filterRating'), formFont,
         pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth};
     });
@@ -683,8 +684,8 @@ try {
         const rows = [...new Set(rectangles.map(rect => rect.top))].map(top => rectangles.filter(rect => rect.top === top));
         const header = document.querySelector('.app-header'), actions = document.querySelector('.header-actions');
         const account = document.getElementById('webAccountButton').getBoundingClientRect();
-        const primaryActions = [...actions.querySelectorAll('button')].slice(0, 2);
         const isVisible = element => element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0;
+        const primaryActions = [...actions.querySelectorAll('button')].filter(isVisible);
         return {viewport: [innerWidth, innerHeight], cardCount: cards.length,
           completeRows: rows.filter(row => row.length === 2 && row.every(rect => rect.top >= 0 && rect.bottom <= innerHeight)).length,
           cardsPerRow: rows.map(row => row.length), gridTop: rectangles[0].top,
@@ -694,11 +695,11 @@ try {
           directHeaderChild: actions.parentElement === header,
           primaryActionNames: primaryActions.map(button => button.textContent.trim()),
           primaryActionsVisible: primaryActions.every(button => {const rect = button.getBoundingClientRect(); return rect.left >= 0 && rect.right <= innerWidth && rect.height >= 40;}),
-          toolsScrollable: actions.scrollWidth > actions.clientWidth && ['auto', 'scroll'].includes(getComputedStyle(actions).overflowX),
+          toolsFit: actions.scrollWidth <= actions.clientWidth + 1,
           cardBodiesHidden: cards.every(card => !isVisible(card.querySelector('.card-body'))),
           datesVisible: cards.every(card => isVisible(card.querySelector('.card-mobile-meta'))),
           datesFit: cards.every(card => {const meta = card.querySelector('.card-mobile-meta'); return meta.scrollWidth <= meta.clientWidth;}),
-          longWatchCountCovered: cards.some(card => card.querySelector('.card-mobile-meta').textContent.includes('100')),
+          longWatchMeta: document.querySelector('[data-review-id="p5"] .card-mobile-meta').textContent,
           loadedImages: document.querySelectorAll('#movieGrid .card-visual.image-ready').length,
           missingImages: document.querySelectorAll('#movieGrid .movie-card.no-image').length,
           filtersHidden: !isVisible(document.getElementById('filterControls')),
@@ -713,9 +714,11 @@ try {
       assert.ok(layout.cardsPerRow.every(count => count === 2), diagnostic);
       assert.ok(layout.completeRows >= minimumRows, diagnostic);
       assert.ok(!layout.pageOverflow && layout.cardsWithinViewport && layout.accountVisible, diagnostic);
-      assert.ok(layout.directHeaderChild && layout.primaryActionsVisible && layout.toolsScrollable, diagnostic);
-      assert.ok(layout.primaryActionNames[0].includes('写影评') && layout.primaryActionNames[1].includes('策展墙'), diagnostic);
-      assert.ok(layout.cardBodiesHidden && layout.datesVisible && layout.datesFit && layout.longWatchCountCovered && layout.loadedImages > 0 && layout.missingImages > 0, diagnostic);
+      assert.ok(layout.directHeaderChild && layout.primaryActionsVisible && layout.toolsFit, diagnostic);
+      assert.equal(layout.primaryActionNames.length, 3, diagnostic);
+      assert.ok(['写影评', '策展墙', '更多'].every((name, index) => layout.primaryActionNames[index].includes(name)), diagnostic);
+      assert.ok(layout.cardBodiesHidden && layout.datesVisible && layout.datesFit && layout.loadedImages > 0 && layout.missingImages > 0, diagnostic);
+      assert.match(layout.longWatchMeta, /2025\/0?1\/0?2.*100\s*次/, diagnostic);
       assert.ok(layout.filtersHidden && layout.memoryCollapsed && layout.searchFont >= 16, diagnostic);
       assert.equal(layout.saves, 0, diagnostic);
     });
@@ -785,7 +788,161 @@ try {
     assert.ok(!state.pageOverflow && state.saves === 0, diagnostic);
   });
 
-  await check('web desktop retains expanded filters, memories and full review cards', async () => {
+  await check('empty archive and zero matches are distinct, and clearing filters preserves rating order', async () => {
+    await loadApp({reviews: [], ...phone});
+    await installWebLayout();
+    const state = await page(dataset => {
+      const field = id => document.getElementById(id);
+      const grid = field('movieGrid');
+      const canClear = () => !!field('clearFiltersButton')?.getClientRects().length;
+      const initial = {text: grid.innerText, canClear: canClear()};
+      reviews = dataset;
+      renderAll();
+      field('mobileFilterToggle').click();
+      const set = (id, value) => {
+        field(id).value = value;
+        field(id).dispatchEvent(new Event(id === 'searchInput' ? 'input' : 'change', {bubbles: true}));
+      };
+      set('sortBy', 'rating-desc');
+      set('filterRating', '5');
+      set('filterTag', '剧情');
+      field('mobileFilterToggle').click();
+      const filterOnly = canClear() && !grid.querySelector('.movie-card');
+      set('searchInput', '不存在的片名');
+      const values = () => ['searchInput', 'filterRating', 'filterTag', 'sortBy'].map(id => field(id).value);
+      const before = {text: grid.innerText, canClear: canClear(), values: values()};
+      field('clearFiltersButton').click();
+      const after = {values: values(), cards: [...grid.querySelectorAll('.movie-card')].map(card => card.dataset.reviewId)};
+      set('searchInput', '不存在的片名');
+      return {initial, filterOnly, before, after, searchOnly: canClear() && !grid.querySelector('.movie-card'), saves: window.__qa.saves};
+    }, sample());
+    const diagnostic = JSON.stringify(state);
+    assert.ok(state.initial.text.includes('写影评') && !state.initial.canClear, diagnostic);
+    assert.ok(state.filterOnly && state.searchOnly && state.before.canClear && !state.before.text.includes('还没有影评记录'), diagnostic);
+    assert.deepEqual(state.before.values, ['不存在的片名', '5', '剧情', 'rating-desc'], diagnostic);
+    assert.deepEqual(state.after, {values: ['', 'all', 'all', 'rating-desc'], cards: ['a', 'c', 'b']}, diagnostic);
+    assert.equal(state.saves, 0);
+  });
+
+  for (const width of [320, 800, 860, 1366]) {
+    const mobile = width <= 600;
+    await check(`web tools at ${width}px fit the screen, dismiss and return focus after a dialog`, async () => {
+      await loadApp({reviews: posterArchive(8), stills: true, width, height: mobile ? 568 : 768, mobile});
+      await installWebLayout();
+      const layout = await page(async () => {
+        await document.fonts.ready;
+        const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === 'visible';
+        const fits = element => {
+          const box = element.getBoundingClientRect();
+          return box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight
+            && element.scrollWidth <= element.clientWidth + 1
+            && element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+        };
+        const actions = [...document.querySelectorAll('.header-actions button')].filter(visible);
+        const trigger = document.getElementById('moreToolsButton'), menu = document.getElementById('moreToolsMenu');
+        const isClosed = () => trigger.getAttribute('aria-expanded') === 'false' && !visible(menu);
+        const state = {closed: isClosed(), buttons: actions.map(button => button.textContent.trim()), buttonsFit: actions.every(fits),
+          overflow: document.documentElement.scrollWidth > innerWidth};
+        if (innerWidth > 600) {
+          const cards = [...document.querySelectorAll('#movieGrid .movie-card')];
+          const row = cards.filter(card => card.offsetTop === cards[0].offsetTop);
+          state.rowBottom = Math.max(...row.map(card => card.getBoundingClientRect().bottom));
+          state.cardActionsFit = cards.every(card => {
+            const bounds = card.getBoundingClientRect();
+            const buttons = [...card.querySelectorAll('.card-actions button')];
+            return buttons.length === 3 && buttons.every(button => {
+              const rect = button.getBoundingClientRect();
+              return rect.width > 0 && rect.left >= bounds.left && rect.right <= bounds.right && rect.bottom <= bounds.bottom
+                && button.scrollWidth <= button.clientWidth + 1;
+            });
+          });
+        }
+        trigger.focus(); trigger.click();
+        const items = [...menu.querySelectorAll('button')].filter(visible);
+        state.opened = visible(menu) && trigger.getAttribute('aria-expanded') === 'true';
+        state.items = items.map(item => item.textContent.trim());
+        state.itemsFit = items.every(fits);
+        items[0].focus();
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}));
+        state.escaped = isClosed() && document.activeElement === trigger;
+        trigger.click();
+        document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+        document.body.click();
+        state.outside = isClosed();
+        trigger.click();
+        const health = items.find(item => item.textContent.includes('档案健康'));
+        health.focus(); health.click();
+        await new Promise(requestAnimationFrame);
+        const dialog = document.getElementById('healthOverlay');
+        state.dialogOpened = isClosed() && dialog.classList.contains('active') && dialog.contains(document.activeElement);
+        dialog.querySelector('.tool-header button').click();
+        await new Promise(requestAnimationFrame);
+        state.focusReturned = !dialog.classList.contains('active') && document.activeElement === trigger;
+        return state;
+      });
+      const diagnostic = JSON.stringify(layout);
+      const reports = ['品味画像', '年度报告'];
+      const main = ['写影评', '策展墙', ...(width <= 800 ? [] : reports), '更多'];
+      const more = [...(width <= 800 ? reports : []), '档案健康', '导出', '导入'];
+      assert.ok(layout.buttons.length === main.length && main.every(name => layout.buttons.some(label => label.includes(name))), diagnostic);
+      assert.ok(layout.items.length === more.length && more.every(name => layout.items.some(label => label.includes(name))), diagnostic);
+      assert.ok(!layout.overflow && layout.buttonsFit && layout.itemsFit, diagnostic);
+      assert.ok(layout.closed && layout.opened && layout.escaped && layout.outside && layout.dialogOpened && layout.focusReturned, diagnostic);
+      if (!mobile) assert.ok(layout.cardActionsFit, diagnostic);
+      if (width === 1366) assert.ok(layout.rowBottom <= 768, diagnostic);
+    });
+  }
+
+  await check('closing a report after narrowing the window restores focus to the visible tools button', async () => {
+    await loadApp({reviews: sample(), width: 1024, height: 768});
+    await installWebLayout();
+    await page(() => {
+      const button = document.getElementById('annualButton');
+      button.focus();
+      button.click();
+    });
+    await browser.send('Emulation.setDeviceMetricsOverride', {width: 768, height: 1024, deviceScaleFactor: 1, mobile: false});
+    const result = await page(async () => {
+      await new Promise(requestAnimationFrame);
+      const moved = !!document.querySelector('#moreToolsMenu[hidden] #annualButton');
+      const inside = document.getElementById('annualOverlay').contains(document.activeElement);
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+      await new Promise(requestAnimationFrame);
+      return {moved, inside, focus: document.activeElement.id};
+    });
+    assert.deepEqual(result, {moved: true, inside: true, focus: 'moreToolsButton'});
+  });
+
+  await check('the light theme toggles in place without editing or saving reviews', async () => {
+    await loadApp({reviews: sample(), width: 320, height: 568, mobile: true});
+    await installWebLayout();
+    const theme = await page(async () => {
+      const trigger = document.getElementById('moreToolsButton');
+      const menu = document.getElementById('moreToolsMenu');
+      trigger.click();
+      const toggle = menu.querySelector('input#lightThemeToggle[type="checkbox"]'), label = toggle.closest('label');
+      const original = JSON.stringify(reviews);
+      const box = label.getBoundingClientRect();
+      const reachable = box.width > 0 && box.height > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight
+        && label.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+      const snapshot = () => ({light: toggle.checked, background: getComputedStyle(document.body).backgroundColor,
+        open: trigger.getAttribute('aria-expanded') === 'true' && menu.getClientRects().length > 0});
+      const dark = snapshot();
+      label.click();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const light = snapshot();
+      label.click();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return {reachable, dark, light, restored: snapshot(), unchanged: original === JSON.stringify(reviews), saves: window.__qa.saves};
+    });
+    const diagnostic = JSON.stringify(theme);
+    assert.ok(theme.reachable && !theme.dark.light && theme.dark.open && theme.light.light && theme.light.open, diagnostic);
+    assert.notEqual(theme.dark.background, theme.light.background, diagnostic);
+    assert.deepEqual(theme.restored, theme.dark, diagnostic);
+    assert.ok(theme.unchanged && theme.saves === 0, diagnostic);
+  });
+
+  await check('web desktop shows full cards and filters with collapsible memories', async () => {
     await loadApp({reviews: sample(), width: 1280, height: 800});
     await installWebLayout();
     const layout = await page(() => {
@@ -794,16 +951,26 @@ try {
       renderAll();
       const visible = selector => {const rect = document.querySelector(selector).getBoundingClientRect(); return rect.width > 0 && rect.height > 0;};
       const grid = document.getElementById('movieGrid');
+      const toggle = document.getElementById('memoryToggle');
+      const collapsed = () => !visible('#memoryList') && toggle.getAttribute('aria-expanded') === 'false';
+      const initiallyCollapsed = visible('#memoryToggle') && toggle.getAttribute('aria-controls') === 'memoryList' && collapsed();
+      toggle.click();
+      const expanded = visible('#memoryList .memory-card') && toggle.getAttribute('aria-expanded') === 'true';
+      toggle.click();
       return {columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
         filtersVisible: ['#filterControls', '#filterRating', '#filterTag', '#sortBy'].every(visible),
-        memoryVisible: visible('#memoryList'), bodiesVisible: [...document.querySelectorAll('.card-body')].every(body => body.getBoundingClientRect().height > 0),
-        mobileFilterHidden: !visible('#mobileFilterToggle'), mobileMemoryHidden: !visible('#memoryToggle'), mobileDatesHidden: !visible('.card-mobile-meta'),
+        initiallyCollapsed, expanded, collapsedAgain: collapsed(),
+        bodiesVisible: [...document.querySelectorAll('.card-body')].every(body => body.getBoundingClientRect().height > 0),
+        mobileFilterHidden: !visible('#mobileFilterToggle'), mobileDatesHidden: !visible('.card-mobile-meta'),
+        rewatchMeta: grid.querySelector('[data-review-id="c"] .card-visual-meta').textContent,
         editVisible: visible('#movieGrid [data-action="edit"]'), accountVisible: visible('#webAccountButton'),
         pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth};
     });
     const diagnostic = JSON.stringify(layout);
-    assert.ok(layout.columns >= 3 && layout.filtersVisible && layout.memoryVisible && layout.bodiesVisible, diagnostic);
-    assert.ok(layout.mobileFilterHidden && layout.mobileMemoryHidden && layout.mobileDatesHidden, diagnostic);
+    assert.ok(layout.columns >= 3 && layout.filtersVisible && layout.bodiesVisible, diagnostic);
+    assert.ok(layout.initiallyCollapsed && layout.expanded && layout.collapsedAgain, diagnostic);
+    assert.ok(layout.mobileFilterHidden && layout.mobileDatesHidden, diagnostic);
+    assert.match(layout.rewatchMeta, /2022\/0?3\/0?5/, diagnostic);
     assert.ok(layout.editVisible && layout.accountVisible && !layout.pageOverflow, diagnostic);
   });
 
@@ -814,7 +981,8 @@ try {
       await new Promise(resolve => setTimeout(resolve, 350));
       const modal = document.querySelector('#modalOverlay .modal'), close = modal.querySelector('.modal-close');
       const inView = element => { const rect = element.getBoundingClientRect(); return rect.top >= 0 && rect.bottom <= window.innerHeight && rect.width > 0; };
-      const result = {hasClose: !!close, scrolls: modal.scrollHeight > modal.clientHeight + 40,
+      const fieldOrder = [...modal.querySelectorAll('#starSelector, #movieComment, #categoryInput')].map(field => field.id);
+      const result = {fieldOrder, hasClose: !!close, scrolls: modal.scrollHeight > modal.clientHeight + 40,
         saveVisibleAtTop: inView(document.getElementById('saveReviewButton'))};
       modal.scrollTop = modal.scrollHeight;
       await new Promise(resolve => setTimeout(resolve, 60));
@@ -822,19 +990,22 @@ try {
       closeModal();
       return result;
     });
-    assert.deepEqual(controls, {hasClose: true, scrolls: true, saveVisibleAtTop: true, closeVisibleAtBottom: true});
+    assert.deepEqual(controls, {fieldOrder: ['starSelector', 'movieComment', 'categoryInput'],
+      hasClose: true, scrolls: true, saveVisibleAtTop: true, closeVisibleAtBottom: true});
   });
 
-  await check('home text meets the contrast floor and minimum size', async () => {
+  await check('home text, memories and viewing counts meet the contrast floor and minimum size', async () => {
     await loadApp({reviews: sample()});
     const audit = await page(() => {
+      document.getElementById('memoryToggle').click();
+      openDetail('c');
       const parse = color => { const parts = color.match(/rgba?\(([^)]+)\)/)[1].split(',').map(Number); return {r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1}; };
       const luminance = ({r, g, b}) => { const channel = value => { value /= 255; return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4; }; return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b); };
       const blend = (top, under) => ({r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1});
-      const backdrop = element => { const layers = []; for (let node = element; node && node.nodeType === 1; node = node.parentElement) { const color = parse(getComputedStyle(node).backgroundColor); if (color.a > 0) { layers.push(color); if (color.a === 1) break; } } let base = {r: 13, g: 11, b: 12, a: 1}; for (const layer of layers.reverse()) base = blend(layer, base); return base; };
+      const backdrop = element => { const layers = []; for (let node = element; node && node.nodeType === 1; node = node.parentElement) { const color = parse(getComputedStyle(node).backgroundColor); if (color.a > 0) { layers.push(color); if (color.a === 1) break; } } let base = parse(getComputedStyle(document.body).backgroundColor); for (const layer of layers.reverse()) base = blend(layer, base); return base; };
       const decorative = '.card-fallback-mark, .star-empty, .search-icon';
       const problems = [];
-      for (const element of document.querySelectorAll('.app-wrapper *')) {
+      for (const element of document.querySelectorAll('.app-wrapper *, #detailOverlay .rewatch-count, #detailOverlay .rewatch-entry-number')) {
         if (!element.getClientRects().length || element.closest(decorative) || ![...element.childNodes].some(node => node.nodeType === 3 && node.textContent.trim())) continue;
         const style = getComputedStyle(element), background = backdrop(element), foreground = blend(parse(style.color), background);
         const [light, dark] = [luminance(foreground), luminance(background)].sort((x, y) => y - x), contrast = (light + 0.05) / (dark + 0.05);
@@ -848,7 +1019,7 @@ try {
   await check('page declares an icon and a theme colour', async () => {
     await loadApp({reviews: []});
     const head = await page(() => ({icon: !!document.querySelector('link[rel~="icon"]'), theme: document.querySelector('meta[name="theme-color"]')?.content ?? null}));
-    assert.deepEqual(head, {icon: true, theme: '#0d0b0c'});
+    assert.deepEqual(head, {icon: true, theme: '#100f11'});
   });
 } finally {
   browser.close();

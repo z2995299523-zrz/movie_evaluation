@@ -4,69 +4,120 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>我的影评记录</title>
-<meta name="theme-color" content="#0d0b0c">
+<meta name="theme-color" content="#100f11">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171315'/%3E%3Cpath d='M14 27h36v21a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z' fill='%23a44752'/%3E%3Cpath d='M13 18l34-8 2 8-34 8z' fill='%23d6b06a'/%3E%3C/svg%3E">
 <style>
 /* ===== Reset & Base ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-:root {
-  --bg: #0d0b0c;
-  --surface: #171315;
-  --surface2: #211a1d;
-  --border: #35292d;
+/* Images, the projection wall and the signed-out page keep dark surrounds. */
+:root, .gallery-overlay, .detail-image-section, .web-login {
+  color-scheme: dark;
+  --bg: #100f11;
+  --surface: #1c1b1e;
+  --surface2: #252327;
+  --border: #39363b;
+  --field-bg: #1a191c;
+  --input-border: #746b72;
   --text: #f3ede5;
-  --text2: #b1a5a6;
-  --text3: #958a8c;
+  --reading: #ddd5cc;
+  --text2: #c7bec0;
+  --text3: #afa6a9;
   --accent: #a44752;
-  --accent-light: #c15b66;
-  --gold: #d6b06a;
+  --accent-hover: #b14e59;
+  --accent-light: #e18a93;
+  --gold: #e5bd77;
   --graph-movie: #6fa7a1;
   --graph-selected: #f0c674;
-  --star: #d6b06a;
-  --danger: #c96161;
-  --success: #769985;
-  --warning: #c99558;
-  --radius: 12px;
+  --star: var(--gold);
+  --danger: #f29393;
+  --success: #94bfa6;
+  --warning: #eab675;
+  --memory-bg: linear-gradient(100deg,#271e1c,#1c191b);
+  --memory-border: #483a30;
+  --tag-bg: #3c292f;
+  --tag-text: #eac2c5;
+  --radius: 10px;
   --shadow: 0 2px 12px rgba(0,0,0,.3);
-  --transition: .2s ease;
+  /* Never animate inherited visibility on controls. Dialog focus moves on open. */
+  --transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f3ef;
+  --surface: #fffefa;
+  --surface2: #f3eeea;
+  --border: #ddd5ce;
+  --field-bg: #fffefa;
+  --input-border: #96867f;
+  --text: #241e20;
+  --reading: #3c3336;
+  --text2: #51484b;
+  --text3: #6a6062;
+  --accent-light: #913843;
+  --gold: #855712;
+  --danger: #a43440;
+  --success: #306249;
+  --warning: #805019;
+  --memory-bg: linear-gradient(100deg,#fff1e1,#fffaf3);
+  --memory-border: #e7d2b8;
+  --tag-bg: #f6e5e4;
+  --tag-text: #80323d;
+  --shadow: 0 5px 20px rgba(54,33,25,.12);
 }
 
 html { font-size: 16px; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
   line-height: 1.6;
+}
+button, input, select, textarea { font-family: inherit; }
+.gallery-overlay, .web-login { color: var(--text); }
+.ui-icon {
+  width: 17px; height: 17px; flex: none; vertical-align: middle;
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
 }
 
 /* ===== Layout ===== */
 .app-wrapper {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 20px 60px;
+  padding: 22px 20px 60px;
 }
 
 /* ===== Header ===== */
 .app-header {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 16px;
-  margin-bottom: 16px;
-  padding-bottom: 16px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 20px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--border);
 }
-.app-header h1 {
-  font-size: 1.75rem; font-weight: 700;
-  background: linear-gradient(135deg, var(--accent-light), var(--gold));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text;
+.app-header h1 { font-size: 1.4375rem; font-weight: 650; letter-spacing: .025em; }
+.brand-block { display: flex; align-items: center; gap: 10px; }
+.brand-block .ui-icon { color: var(--gold); width: 27px; height: 27px; }
+.header-actions { display: flex; gap: 14px; align-items: center; margin-left: auto; }
+.header-actions > .btn, .more-tools > .btn { min-height: 40px; font-size: .875rem; padding: 6px 8px; border: 0; }
+.header-actions > .btn-primary { order: 1; margin-left: 10px; padding: 9px 17px; }
+.app-header .web-account-trigger { order: 2; }
+.more-tools { position: relative; }
+.more-tools-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; min-width: 184px;
+  padding: 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+  box-shadow: var(--shadow); max-height: min(360px, 65dvh); overflow-y: auto; overscroll-behavior: contain;
 }
-.brand-block { display: flex; flex-direction: column; gap: 2px; }
-.brand-kicker { color: var(--text3); font-size: .75rem; letter-spacing: .13em; text-transform: uppercase; }
-.header-actions { display: flex; gap: 8px; align-items: center; }
+.more-tools-menu .btn, .theme-choice {
+  width: 100%; min-height: 44px; padding: 8px 12px; gap: 10px;
+  font-size: .875rem; color: var(--text); border: 0; border-radius: 7px;
+}
+.theme-choice { display: flex; align-items: center; cursor: pointer; }
+.theme-choice:hover { background: var(--surface2); }
+.theme-choice input { width: 17px; height: 17px; accent-color: var(--accent); }
+.theme-choice:focus-within { outline: 2px solid var(--gold); }
+[aria-expanded="true"] > .chevron { transform: rotate(180deg); }
 .mobile-only, .btn.mobile-only { display: none; }
-.filter-controls { display: flex; flex-wrap: wrap; gap: 12px; }
+.filter-controls { display: flex; flex-wrap: wrap; gap: 10px; }
 .card-mobile-meta { display: none; }
 
 /* ===== Storage Status Bar ===== */
@@ -109,30 +160,33 @@ body {
 .storage-status .btn-link:hover { opacity: 1; }
 
 /* ===== Stats Bar ===== */
-.stats-bar {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 12px; margin-bottom: 24px;
-}
+.archive-summary { margin: 17px 0; }
+.web-mode .archive-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.web-mode .storage-status.file { order: 1; background: none; border: 0; padding: 0; margin: 0; color: var(--text3); font-size: .8125rem; gap: 7px; }
+.web-mode .storage-status.file .storage-dot { width: 6px; height: 6px; box-shadow: none; }
+.stats-bar { display: flex; align-items: baseline; }
 .stat-card {
-  background: linear-gradient(145deg, rgba(33,26,29,.97), rgba(20,16,18,.97));
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+  position: relative; display: flex; align-items: baseline; gap: 7px; padding: 0 22px;
 }
-.stat-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-light); }
-.stat-label { font-size: .8rem; color: var(--text3); margin-top: 2px; }
-.memory-spotlight { display: none; margin: -4px 0 22px; padding: 16px; border: 1px solid rgba(214,176,106,.25); border-radius: 14px; background: linear-gradient(135deg,rgba(164,71,82,.11),rgba(214,176,106,.045)); }
+.stat-card:first-child { padding-left: 0; }
+.stat-card + .stat-card::before { content: ""; position: absolute; inset: 25% auto 25% 0; width: 1px; background: var(--border); }
+.stat-value { font-size: 1.1875rem; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat-average { color: var(--gold); }
+.stat-label { font-size: .875rem; color: var(--text2); }
+.memory-spotlight { display: none; margin-bottom: 18px; padding: 0 15px; border: 1px solid var(--memory-border); border-radius: 9px; background: var(--memory-bg); }
 .memory-spotlight.visible { display: block; animation: memoryReveal .45s ease both; }
 @keyframes memoryReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.memory-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.memory-heading h2 { font-size: 1rem; color: var(--gold); }
-.memory-heading span { color: var(--text3); font-size: .75rem; }
-.memory-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 9px; margin-top: 11px; }
-.memory-card { padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: rgba(23,19,21,.82); }
-.memory-card-kicker { color: #e7a7ad; font-size: .75rem; }
-.memory-card-title { margin-top: 2px; color: var(--text); font-size: .9rem; font-weight: 700; }
+.memory-toggle { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 46px; border: 0; background: none; color: var(--gold); cursor: pointer; font-size: .875rem; text-align: left; }
+.memory-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.memory-titles { margin-left: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text2); }
+#memoryToggleLabel, #memoryToggleAction { white-space: nowrap; }
+#memoryToggleAction { margin-left: auto; font-size: .8125rem; color: var(--text2); }
+.memory-toggle .chevron { margin-left: -5px; color: var(--text2); }
+.memory-list { display: none; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 9px; padding-bottom: 14px; }
+.memory-spotlight.is-expanded .memory-list { display: grid; }
+.memory-card { min-width: 0; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
+.memory-card-kicker { color: var(--accent-light); font-size: .75rem; }
+.memory-card-title { margin-top: 2px; color: var(--text); font-size: .9375rem; font-weight: 650; }
 .memory-card-meta { color: var(--text3); font-size: .75rem; margin-top: 3px; }
 .memory-card-note { color: var(--text2); font-size: .76rem; line-height: 1.5; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .memory-card-actions { display: flex; gap: 6px; margin-top: 9px; }
@@ -152,7 +206,7 @@ body {
 .taste-bars { display: grid; gap: 8px; margin-top: 10px; }
 .taste-bar-row { display: grid; grid-template-columns: minmax(75px,130px) 1fr auto; gap: 8px; align-items: center; font-size: .75rem; }
 .taste-bar-label { color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.taste-bar-track { height: 8px; border-radius: 8px; background: rgba(255,255,255,.05); overflow: hidden; }
+.taste-bar-track { height: 8px; border-radius: 8px; background: var(--border); overflow: hidden; }
 .taste-bar-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--accent),var(--gold)); }
 .taste-bar-value { color: var(--text3); white-space: nowrap; }
 .taste-representatives { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
@@ -174,7 +228,7 @@ body {
 
 /* ===== Toolbar ===== */
 .toolbar {
-  display: flex; gap: 12px; flex-wrap: wrap;
+  display: flex; gap: 10px; flex-wrap: wrap;
   margin-bottom: 20px;
 }
 .search-box {
@@ -182,23 +236,25 @@ body {
   position: relative;
 }
 .search-box input {
-  width: 100%; padding: 10px 12px 10px 36px;
-  background: var(--surface); border: 1px solid var(--border);
+  width: 100%; padding: 10px 12px 10px 41px; min-height: 43px;
+  background: var(--field-bg); border: 1px solid var(--input-border);
   border-radius: var(--radius); color: var(--text);
   font-size: .9rem; outline: none; transition: var(--transition);
 }
-.search-box input:focus { border-color: var(--accent); }
+.search-box input:focus { border-color: var(--accent-light); box-shadow: 0 0 0 1px var(--accent-light); }
+.search-box input::placeholder, .form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
 .search-box .search-icon {
   position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
   color: var(--text3); font-size: .9rem; pointer-events: none;
 }
+.search-icon .ui-icon { width: 19px; height: 19px; }
 .filter-select {
-  padding: 10px 14px; max-width: min(100%, 240px); text-overflow: ellipsis;
-  background: var(--surface); border: 1px solid var(--border);
+  padding: 9px 12px; min-height: 43px; max-width: min(100%, 180px); text-overflow: ellipsis;
+  background: var(--field-bg); border: 1px solid var(--input-border);
   border-radius: var(--radius); color: var(--text);
   font-size: .9rem; outline: none; cursor: pointer;
 }
-.filter-select:focus { border-color: var(--accent); }
+.filter-select:focus { border-color: var(--accent-light); }
 
 /* ===== Buttons ===== */
 .btn {
@@ -208,13 +264,13 @@ body {
   transition: var(--transition); white-space: nowrap;
 }
 .btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: var(--accent-light); }
+.btn-primary:hover { background: var(--accent-hover); }
 .btn:disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
 .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
 .btn-ghost:hover { background: var(--surface2); color: var(--text); }
 .btn-sm { padding: 6px 12px; font-size: .8rem; border-radius: 8px; }
 .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
-.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #982f40; color: #fff; }
 .btn:focus-visible, .filter-select:focus-visible, .modal-close:focus-visible, .star-selector .star:focus-visible,
 .detail-nav:focus-visible, .gallery-view-toggle button:focus-visible, .taste-representatives button:focus-visible,
 .lightbox-close:focus-visible, .knowledge-graph-related button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -227,53 +283,56 @@ body {
 }
 
 .movie-card {
-  background: linear-gradient(155deg, #211a1d, #151113 68%);
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 13px;
   padding: 0;
   overflow: hidden;
   transition: border-color .22s ease, box-shadow .22s ease;
-  display: flex; flex-direction: column; gap: 10px;
+  display: flex; flex-direction: column;
   position: relative;
   cursor: pointer;
   min-height: 270px;
 }
-.movie-card:hover { border-color: rgba(193,91,102,.72); box-shadow: 0 18px 36px rgba(0,0,0,.34); }
+.movie-card:hover { border-color: var(--accent-light); box-shadow: var(--shadow); }
 .movie-card:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 3px; }
 
 .card-visual {
-  position: relative; min-height: 172px; overflow: hidden;
+  position: relative; min-height: 182px; overflow: hidden; --star: #e5bd77;
   contain: paint;
   background:
     radial-gradient(circle at 18% 20%, rgba(164,71,82,.42), transparent 34%),
     radial-gradient(circle at 85% 72%, rgba(214,176,106,.22), transparent 36%),
     linear-gradient(135deg, #2b2024, #151113 62%);
 }
-.movie-card.has-image .card-visual { min-height: 208px; background: #0a0a0d; }
+.movie-card.has-image .card-visual { background: #0a0a0d; }
 .card-image {
   width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover;
   display: block; z-index: 0;
   opacity: 0; transform: scale(1.025); transition: opacity .35s ease, transform .6s ease;
 }
 .movie-card:hover .card-image { transform: scale(1.07); }
-.card-visual.image-ready .card-image { opacity: .9; }
+.card-visual.image-ready .card-image { opacity: 1; }
 .card-image-overlay {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(8,8,12,.08) 10%, rgba(8,8,12,.08) 34%, rgba(8,8,12,.88) 85%, #151113 calc(100% - 3px), #151113 100%);
+  background: linear-gradient(180deg, transparent 20%, rgba(10,9,11,.16) 40%, rgba(13,12,15,.94) 100%);
 }
-.card-visual-copy { position: absolute; inset: auto 16px 14px; z-index: 3; }
+.card-visual-copy { position: absolute; inset: auto 17px 14px; z-index: 3; }
 .card-visual-title {
-  font-size: 1.26rem; font-weight: 750; color: #fff; line-height: 1.3;
+  font-size: 1.3125rem; font-weight: 650; color: #fff; line-height: 1.3; letter-spacing: .03em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   text-shadow: 0 2px 14px rgba(0,0,0,.75); word-break: break-word;
 }
-.card-visual-meta { margin-top: 4px; color: rgba(255,255,255,.68); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-visual-meta { display: flex; gap: 5px; margin-top: 5px; color: #f0eae6; font-size: .8125rem; line-height: 1.55; white-space: nowrap; }
+.card-director { overflow: hidden; text-overflow: ellipsis; }
+.card-date { flex-shrink: 0; }
 .card-rating-chip {
-  position: absolute; top: 13px; right: 13px; z-index: 4;
-  display: inline-flex; align-items: center; gap: 3px; padding: 5px 9px;
-  background: rgba(13,11,12,.84); color: var(--gold);
-  border: 1px solid rgba(255,255,255,.16); border-radius: 99px; font-size: .78rem; font-weight: 700;
+  position: absolute; top: 12px; right: 12px; z-index: 4;
+  display: inline-flex; align-items: center; gap: 2px; padding: 4px 8px;
+  background: rgba(15,14,19,.85); color: var(--star);
+  border: 1px solid rgba(255,255,255,.16); border-radius: 99px; font-size: .8125rem; font-weight: 700;
 }
-.card-rating-unrated { color: var(--text2); font-weight: 400; }
+.card-rating-unrated { color: #ddd5cc; font-weight: 400; }
 .card-image-loading {
   position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
   color: rgba(255,255,255,.72); font-size: .78rem; letter-spacing: .04em;
@@ -284,41 +343,31 @@ body {
 .card-visual.image-unavailable .card-image-loading { animation: none; background: rgba(239,68,68,.08); color: #fca5a5; }
 @keyframes imageShimmer { to { background-position: -200% 0; } }
 
-.card-fallback-mark {
-  position: absolute; top: 16px; left: 16px; color: rgba(255,255,255,.22); font-size: 2.45rem; line-height: 1;
-}
-.movie-card.no-image .card-visual-copy { bottom: 18px; }
-.movie-card.no-image .card-visual-title { font-size: 1.32rem; }
-
-.card-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; flex: 1; }
-.card-body .card-meta { color: var(--text3); }
-.card-body .card-rating { display: none; }
-
-.card-header { display: flex; justify-content: space-between; align-items: flex-start; }
-.card-title { font-size: 1.1rem; font-weight: 600; color: var(--text); word-break: break-word; }
-.card-rating { display: flex; gap: 2px; font-size: 1rem; }
+.card-visual.no-image { background: radial-gradient(ellipse at 20% 0%,var(--cover-glow, #683640),transparent 76%),linear-gradient(155deg,#33282c,#121116 85%); }
+.card-fallback-mark { position: absolute; top: 16px; left: 16px; color: #ffffff55; }
+.card-fallback-mark .ui-icon { width: 34px; height: 34px; stroke-width: 1.35; }
+.card-body { display: flex; flex-direction: column; gap: 12px; padding: 15px 17px 10px; flex: 1; }
 .star-filled { color: var(--star); }
 .star-empty { color: var(--text3); }
 
-.card-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: .78rem; color: var(--text3); }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag {
-  padding: 3px 10px; border-radius: 20px; font-size: .75rem;
+  padding: 1px 9px; border-radius: 5px; font-size: .75rem; overflow-wrap: anywhere; max-width: 100%;
   background: var(--surface2); color: var(--text2);
   border: 1px solid var(--border);
 }
-.tag-category { background: rgba(164,71,82,.18); color: #e7a7ad; border-color: transparent; }
+.tag-category { background: var(--tag-bg); color: var(--tag-text); border-color: transparent; }
 
 .card-comment {
-  font-size: .85rem; color: var(--text2);
-  line-height: 1.65; display: -webkit-box;
+  font-size: .9375rem; color: var(--reading); overflow-wrap: anywhere;
+  line-height: 1.75; display: -webkit-box;
   -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
-.card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
-.card-actions .btn { cursor: pointer; }
-/* Deleting is rare: keep it reachable but visually quieter than the everyday actions. */
-.card-actions .btn-danger { margin-left: auto; border-color: var(--border); color: var(--text2); }
-.card-actions .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
+.card-actions .btn { border: 0; min-height: 36px; padding: 0 3px; font-size: .8125rem; }
+.card-actions [data-action="rewatch"] { color: var(--accent-light); }
+.card-actions .btn-danger { margin-left: auto; color: var(--text3); }
+.card-actions .btn-danger:hover { color: #fff; }
 .watch-count { color: var(--accent-light); font-size: .78rem; font-weight: 600; white-space: nowrap; }
 
 /* ===== Modal ===== */
@@ -364,22 +413,23 @@ body.overlay-open { overflow: hidden; }
 
 .form-group { margin-bottom: 16px; }
 .form-label {
-  display: block; font-size: .85rem; font-weight: 500;
-  color: var(--text2); margin-bottom: 6px;
+  display: block; font-size: .875rem; font-weight: 500;
+  color: var(--reading); margin-bottom: 6px;
 }
 .form-input, .form-textarea, .form-select {
-  width: 100%; padding: 10px 14px;
-  background: var(--surface2); border: 1px solid var(--border);
+  width: 100%; min-width: 0; padding: 10px 14px;
+  background: var(--surface2); border: 1px solid var(--input-border);
   border-radius: 8px; color: var(--text); font-size: .9rem;
   outline: none; font-family: inherit; transition: var(--transition);
 }
-.form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
+.form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent-light); box-shadow: 0 0 0 1px var(--accent-light); }
+#movieComment { font-size: 1rem; line-height: 1.75; min-height: 134px; }
 .form-textarea { resize: vertical; min-height: 80px; }
 
 .star-selector { display: flex; gap: 4px; }
 .star-selector .star {
   width: 36px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: transparent;
-  color: var(--text3); font-size: 1.6rem; line-height: 1; cursor: pointer; transition: .15s ease;
+  color: var(--text3); font-size: 1.6rem; line-height: 1; cursor: pointer; transition: color .15s ease, transform .15s ease;
 }
 .star-selector .star.is-on { color: var(--star); }
 .star-selector .star:hover { transform: scale(1.15); }
@@ -398,7 +448,7 @@ body.overlay-open { overflow: hidden; }
 .edit-watch-history-note { color: var(--text3); font-size: .76rem; line-height: 1.5; margin-top: 10px; }
 .category-picker { border: 1px solid var(--border); border-radius: 9px; padding: 9px; background: var(--surface2); }
 .category-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.category-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 16px; background: rgba(164,71,82,.18); color: #e7a7ad; font-size: .76rem; }
+.category-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 16px; background: var(--tag-bg); color: var(--tag-text); overflow-wrap: anywhere; font-size: .76rem; }
 .category-chip button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0 2px; }
 .category-primary { font-size: .75rem; color: var(--gold); }
 .category-add-row { display: flex; gap: 7px; }
@@ -461,8 +511,8 @@ body.overlay-open { overflow: hidden; }
 .detail-overlay { z-index: 1100; }
 body.gallery-open .detail-overlay { z-index: 2700; }
 .detail-modal { position: relative; max-width: 780px; padding: 0; overflow: hidden; }
-.detail-close { position: absolute; top: 12px; right: 12px; z-index: 5; background: rgba(13,11,12,.72); backdrop-filter: blur(8px); }
-.detail-nav { position: absolute; top: 50%; z-index: 4; width: 112px; min-height: 64px; padding: 9px; border: 1px solid rgba(214,176,106,.34); border-radius: 12px; background: rgba(23,19,21,.9); color: var(--text2); cursor: pointer; transform: translateY(-50%); backdrop-filter: blur(12px); }
+.detail-close { position: absolute; top: 12px; right: 12px; z-index: 5; background: rgba(13,11,12,.78); color: #f3ede5; backdrop-filter: blur(8px); }
+.detail-nav { position: absolute; top: 50%; z-index: 4; width: 112px; min-height: 64px; padding: 9px; border: 1px solid rgba(214,176,106,.34); border-radius: 12px; background: var(--surface); color: var(--text2); cursor: pointer; transform: translateY(-50%); }
 .detail-nav:hover:not(:disabled) { border-color: var(--gold); color: var(--text); }
 .detail-nav:disabled { opacity: .24; cursor: default; }
 .detail-nav-prev { left: 18px; }
@@ -487,14 +537,15 @@ body.gallery-open .detail-overlay { z-index: 2700; }
 .detail-image-section.loaded.load-failed .image-load-state { display: block; position: absolute; bottom: 8px; right: 8px; max-width: calc(100% - 16px); padding: 5px 9px; border-radius: 6px; background: rgba(8,8,11,.85); color: var(--text2); font-size: .75rem; }
 .image-load-state .btn { margin-left: 8px; }
 .detail-content { padding: 28px; }
-.detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.detail-title { font-size: 1.55rem; line-height: 1.35; word-break: break-word; }
+.detail-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.detail-image-section:not(.visible) + .detail-content .detail-heading { padding-right: 38px; }
+.modal .detail-title { min-width: 0; font-size: 1.55rem; line-height: 1.35; overflow-wrap: anywhere; margin: 0; }
 .detail-rating { flex-shrink: 0; font-size: 1.15rem; }
-.detail-meta { display: flex; gap: 12px; flex-wrap: wrap; color: var(--text3); font-size: .85rem; margin-top: 10px; }
+.detail-meta { display: flex; gap: 6px 14px; flex-wrap: wrap; color: var(--text2); font-size: .85rem; margin-top: 10px; overflow-wrap: anywhere; }
 .detail-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
 .detail-comment {
   margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border);
-  color: var(--text2); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere;
+  color: var(--reading); font-size: 1rem; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .detail-comment.empty { color: var(--text3); font-style: italic; }
 .rewatch-history { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
@@ -505,7 +556,8 @@ body.gallery-open .detail-overlay { z-index: 2700; }
 .rewatch-entry { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface2); }
 .rewatch-entry-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text3); font-size: .8rem; }
 .rewatch-entry-number { color: var(--accent-light); font-weight: 650; }
-.rewatch-entry-feeling { margin-top: 7px; color: var(--text2); font-size: .88rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rewatch-score { color: var(--gold); }
+.rewatch-entry-feeling { margin-top: 7px; color: var(--reading); font-size: .9375rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rewatch-entry-feeling.empty { color: var(--text3); font-style: italic; }
 .rewatch-entry-actions { display: flex; gap: 6px; margin-left: auto; }
 .rewatch-entry-actions .btn { padding: 5px 9px; font-size: .75rem; }
@@ -514,7 +566,9 @@ body.gallery-open .detail-overlay { z-index: 2700; }
 .rating-evolution h3 { font-size: 1rem; color: var(--text); }
 .rating-evolution-summary { margin-top: 4px; color: var(--text3); font-size: .78rem; }
 .rating-evolution-chart { display: block; width: 100%; height: 190px; margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(214,176,106,.035); }
-.detail-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+.rating-evolution-chart text { fill: var(--text2); }
+.rating-evolution-chart polyline { stroke: var(--gold); }
+.detail-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 26px; }
 
 /* ===== Fullscreen Image Lightbox ===== */
 .lightbox-overlay {
@@ -547,7 +601,7 @@ body.gallery-open { overflow: hidden; }
   background:
     radial-gradient(circle at 12% 8%, rgba(164,71,82,.18), transparent 30%),
     radial-gradient(circle at 88% 76%, rgba(214,176,106,.11), transparent 34%),
-    #0d0b0c;
+    var(--bg);
   opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility 0s linear .28s;
 }
 .gallery-overlay.active { opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s; }
@@ -655,7 +709,7 @@ body.gallery-open { overflow: hidden; }
 .knowledge-graph-panel p { color: var(--text3); font-size: .75rem; line-height: 1.55; margin-top: 6px; }
 .knowledge-graph-panel h4 { margin-top: 14px; color: var(--text2); font-size: .76rem; }
 .knowledge-graph-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-.knowledge-graph-pill { padding: 4px 7px; border-radius: 12px; background: rgba(164,71,82,.18); color: #e7a7ad; font-size: .75rem; }
+.knowledge-graph-pill { padding: 4px 7px; border-radius: 12px; background: var(--tag-bg); color: var(--tag-text); overflow-wrap: anywhere; font-size: .75rem; }
 .knowledge-graph-related { display: grid; gap: 5px; margin-top: 7px; }
 .knowledge-graph-related button { width: 100%; padding: 6px 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface2); color: var(--text2); text-align: left; cursor: pointer; font-size: .75rem; }
 .knowledge-graph-placeholder { color: var(--text3); font-size: .75rem; line-height: 1.65; }
@@ -689,6 +743,9 @@ body.gallery-open { overflow: hidden; }
   .relation-dimension-select { min-width: 0; max-width: 150px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .memory-spotlight.visible, .card-image-loading { animation: none; }
+  .movie-card, .card-image { transition: none; }
+  .movie-card:hover .card-image { transform: scale(1.025); }
   .gallery-overlay, .gallery-card, .gallery-card-image { transition: none !important; }
   .gallery-wall.has-focus .gallery-card.is-focused, .gallery-card:hover { transform: none; }
 }
@@ -734,7 +791,8 @@ body.gallery-open { overflow: hidden; }
   text-align: center; padding: 60px 20px;
   color: var(--text3);
 }
-.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: .4; }
+.empty-state .ui-icon { width: 36px; height: 36px; margin-bottom: 12px; color: var(--gold); }
+.empty-state .btn { margin-top: 16px; }
 .empty-state p { font-size: .95rem; }
 
 /* ===== Toast ===== */
@@ -747,34 +805,60 @@ body.gallery-open { overflow: hidden; }
   max-width: calc(100vw - 32px); text-align: center;
 }
 .toast.show { opacity: 1; visibility: visible; }
-.toast-success { background: var(--success); color: #fff; }
-.toast-error { background: var(--danger); color: #fff; }
+.toast-success { background: #769985; color: #0d0b0c; }
+.toast-error { background: #c96161; color: #0d0b0c; }
 
 /* ===== Responsive ===== */
-@media (max-width: 600px) {
-  .app-wrapper { padding: 8px 10px 36px; }
-  .app-header { flex-direction: row; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 6px; min-width: 0; }
+@media (max-width: 1080px) {
+  .detail-overlay { align-items: flex-start; padding-bottom: 82px; overflow-y: auto; }
+  .detail-scroll { max-height: calc(100dvh - 108px); }
+  .detail-nav { position: fixed; top: auto; bottom: 12px; width: calc(50% - 18px); min-height: 54px; transform: none; }
+  .detail-nav-prev { left: 12px; }
+  .detail-nav-next { right: 12px; }
+}
+@media (max-width: 900px) {
+  .stat-card { padding: 0 12px; }
+  .card-body { padding: 14px 12px 10px; }
+  .header-actions { gap: 6px; }
+  .app-header { gap: 12px; }
+}
+@media (max-width: 700px) {
+  .app-wrapper { padding: 12px 12px 36px; }
+  .app-header { justify-content: space-between; gap: 10px; padding: 0; border: 0; }
   .app-header h1 { font-size: 1.25rem; }
-  .brand-kicker { display: none; }
-  .header-actions { width: 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
-  .header-actions .btn { flex: 0 0 auto; justify-content: center; min-height: 40px; padding: 6px 10px; }
+  .brand-block .ui-icon { width: 23px; height: 23px; }
+  .header-actions { width: 100%; order: 3; gap: 8px; display: grid; grid-template-columns: 1.15fr 1fr .85fr; }
+  .header-actions > .btn, .more-tools > .btn { width: 100%; min-height: 44px; justify-content: center; padding: 0 5px; margin: 0; }
+  .header-actions > .btn-primary { order: 0; }
+  .header-actions > .btn-ghost, .more-tools > .btn { border: 1px solid var(--border); background: var(--surface); }
+  .archive-summary { margin: 10px 0; }
+  .web-mode .storage-status.file { display: none; }
+  .stats-bar { width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .stat-card { flex-direction: column; align-items: center; gap: 0; padding: 0; }
+  .stat-value { font-size: 1.0625rem; }
+  .stat-label { font-size: .75rem; }
+  .memory-spotlight { padding: 0 11px; margin-bottom: 10px; }
+  .memory-toggle { min-height: 40px; font-size: .8125rem; }
+  .memory-titles { display: none; }
+}
+@media (max-width: 600px) {
   .mobile-only, .btn.mobile-only { display: inline-flex; }
-  .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .movie-card { min-width: 0; min-height: 0; gap: 0; border-radius: 10px; }
-  .movie-card:hover { transform: none; }
-  .movie-card .card-visual, .movie-card.has-image .card-visual { height: clamp(112px, 30vw, 136px); min-height: 0; }
+  .movie-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .movie-card { min-width: 0; min-height: 0; }
+  .movie-card .card-visual { height: clamp(117px, 32vw, 148px); min-height: 0; }
   .movie-card .card-body { display: none; }
-  .card-visual-copy, .movie-card.no-image .card-visual-copy { inset: auto 8px 7px; }
-  .card-visual-title, .movie-card.no-image .card-visual-title { margin-right: 24px; font-size: .875rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-visual-copy { inset: auto 9px 9px; }
+  .card-visual-title { margin-right: 18px; font-size: .9375rem; letter-spacing: 0; }
   .card-visual-meta { display: none; }
-  .card-mobile-meta { display: block; margin-top: 3px; color: #e0d6d4; font-size: .75rem; line-height: 1.4; white-space: nowrap; }
-  .card-rating-chip { top: 6px; right: 6px; flex-direction: column; gap: 0; padding: 3px 2px; border-radius: 5px; background: rgba(13,11,12,.45); font-size: .75rem; line-height: 1; pointer-events: none; }
+  .card-mobile-meta { display: block; margin-top: 4px; color: #f1e9e8; font-size: .75rem; line-height: 1.4; }
+  .card-rating-chip { top: 6px; right: 6px; flex-direction: column; gap: 0; padding: 3px 2px; border-radius: 5px; font-size: .75rem; line-height: 1; pointer-events: none; }
   .card-rating-unrated { writing-mode: vertical-rl; letter-spacing: 1px; }
-  .card-fallback-mark { top: 9px; left: 9px; font-size: 1.6rem; }
-  .card-image-overlay { background: linear-gradient(180deg,rgba(8,8,12,.08) 20%,rgba(8,8,12,.38) 45%,rgba(8,8,12,.94) 100%); }
-  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-bottom: 10px; }
+  .card-fallback-mark { top: 9px; left: 9px; }
+  .card-fallback-mark .ui-icon { width: 24px; height: 24px; }
+  .card-image-overlay { background: linear-gradient(180deg,transparent 12%,rgba(13,12,15,.34) 43%,rgba(13,12,15,.94) 100%); }
+  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-bottom: 12px; }
   .search-box { min-width: 0; }
-  .search-box input { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+  .search-box input { min-height: 44px; padding: 7px 6px 7px 36px; text-overflow: ellipsis; }
   .filter-controls { display: none; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .toolbar.filters-open .filter-controls { display: grid; }
   #mobileFilterToggle { min-height: 44px; padding: 6px 10px; }
@@ -784,17 +868,7 @@ body.gallery-open { overflow: hidden; }
   .form-input, .form-textarea, .form-select, .filter-select, .search-box input, .relation-dimension-select { font-size: 16px; }
   .btn { min-height: 44px; }
   .btn-sm { min-height: 40px; }
-  .stats-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
-  .stat-card { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0 4px; padding: 3px 2px; border-radius: 6px; background: transparent; border-color: transparent; }
-  .stat-value { font-size: 1rem; line-height: 1.4; white-space: nowrap; }
-  .stat-rating-symbol { display: none; }
-  .stat-label { font-size: .75rem; margin-top: 0; }
-  .memory-spotlight { padding: 0 8px; margin: 0 0 8px; border-radius: 8px; }
-  .memory-heading { display: none; }
-  .memory-toggle { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 36px; border: 0; background: transparent; color: var(--gold); font: inherit; font-size: .8rem; cursor: pointer; text-align: left; }
-  .memory-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .memory-toggle span:last-child { color: var(--text2); white-space: nowrap; }
-  .memory-list { display: none; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; margin-top: 0; }
+  .memory-list { overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
   .memory-spotlight.is-expanded .memory-list { display: flex; }
   .memory-card { flex: 1 0 84%; scroll-snap-align: start; }
   .modal { padding: 20px; }
@@ -803,16 +877,25 @@ body.gallery-open { overflow: hidden; }
   .form-row-2, .personal-grid { grid-template-columns: 1fr; }
   .form-row-2 { gap: 0; }
   .detail-modal { padding: 0; }
-  .detail-content { padding: 20px; }
-  .detail-heading { flex-direction: column; gap: 8px; }
-  .detail-actions { justify-content: flex-start; flex-wrap: wrap; }
-  .detail-overlay { align-items: flex-start; padding-bottom: 82px; overflow-y: auto; }
-  .detail-nav { position: fixed; top: auto; bottom: 12px; width: calc(50% - 18px); min-height: 54px; transform: none; }
-  .detail-nav-prev { left: 12px; }
-  .detail-nav-next { right: 12px; }
+  .detail-content { padding: 18px; }
+  .detail-heading { gap: 8px; }
+  .modal .detail-title { font-size: 1.25rem; }
+  .detail-rating { font-size: .9375rem; }
+  .detail-comment { margin-top: 16px; padding-top: 15px; }
+  .detail-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .detail-actions .btn { justify-content: center; padding: 6px 4px; }
   .image-picker-preview { align-items: flex-start; }
   .storage-status { flex-direction: column; align-items: flex-start; }
   .storage-status-actions { margin-left: 0; }
+}
+
+@media (max-width: 355px) {
+  .header-actions > .btn, .more-tools > .btn { font-size: .8125rem; gap: 3px; }
+  .card-visual-copy { left: 7px; right: 7px; }
+  .card-mobile-meta .recent-prefix { display: none; }
+  .detail-overlay, #modalOverlay, #rewatchOverlay { padding-left: 10px; padding-right: 10px; }
+  .image-picker-empty, .image-picker-preview { flex-direction: column; align-items: flex-start; }
+  .image-preview-info { width: 100%; }
 }
 
 /* ===== Scrollbar ===== */
@@ -823,59 +906,80 @@ body.gallery-open { overflow: hidden; }
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="icon-film" viewBox="0 0 24 24"><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10 2 6l18-4 1 4zM7 5l3 3m3-4 3 3M8 10l-2 4m8-4-2 4m8-4-2 4M3 14h18"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/></symbol>
+  </defs>
+</svg>
 <div class="app-wrapper">
-  <!-- Header -->
   <header class="app-header">
     <div class="brand-block">
-      <span class="brand-kicker">Personal cinema archive</span>
-      <h1>🎬 我的影评记录</h1>
+      <svg class="ui-icon" aria-hidden="true"><use href="#icon-film"/></svg>
+      <h1>我的影评记录</h1>
     </div>
-    <div class="header-actions" role="group" aria-label="影评工具，可横向滚动查看更多">
-      <button class="btn btn-primary" onclick="openModal()">+ 写影评</button>
-      <button class="btn btn-ghost btn-sm" id="galleryButton" onclick="openGallery()" title="按当前筛选策展展示全部影评">✦ 策展墙</button>
-      <button class="btn btn-ghost btn-sm" onclick="openTasteProfile()" title="查看本地计算的个人电影品味画像">◎ 品味画像</button>
-      <button class="btn btn-ghost btn-sm" onclick="openAnnualReport()">▦ 年度报告</button>
-      <button class="btn btn-ghost btn-sm" onclick="openArchiveHealth()">✓ 档案健康</button>
-      <button class="btn btn-ghost btn-sm" onclick="handleExport()" title="导出包含剧照的完整 ZIP 备份">📤 导出</button>
-      <button class="btn btn-ghost btn-sm" onclick="handleImport()" title="从 ZIP 完整备份或旧版 JSON 恢复">📥 导入</button>
+    <div class="header-actions" role="group" aria-label="影评工具">
+      <button type="button" class="btn btn-primary" onclick="openModal()">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>写影评
+      </button>
+      <button type="button" class="btn btn-ghost" id="galleryButton" onclick="openGallery()" title="按当前筛选策展展示全部影评">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>策展墙
+      </button>
+      <button type="button" class="btn btn-ghost" id="tasteButton" onclick="openTasteProfile()">品味画像</button>
+      <button type="button" class="btn btn-ghost" id="annualButton" onclick="openAnnualReport()">年度报告</button>
+      <div class="more-tools">
+        <button type="button" id="moreToolsButton" class="btn btn-ghost" aria-expanded="false" aria-controls="moreToolsMenu">更多<svg class="ui-icon chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></button>
+        <div id="moreToolsMenu" class="more-tools-menu" role="group" aria-labelledby="moreToolsButton" hidden>
+          <button type="button" class="btn btn-ghost" onclick="openArchiveHealth()">档案健康</button>
+          <button type="button" class="btn btn-ghost" onclick="handleExport()" title="导出包含剧照的完整 ZIP 备份">导出备份</button>
+          <button type="button" class="btn btn-ghost" onclick="handleImport()" title="从 ZIP 完整备份或旧版 JSON 恢复">导入档案</button>
+          <label class="theme-choice"><input type="checkbox" id="lightThemeToggle">浅色模式</label>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Storage Status Bar -->
-  <div class="storage-status loading" id="storageStatus">
-    <span class="storage-dot"></span>
-    <span class="storage-status-text">正在初始化存储...</span>
+  <div class="archive-summary">
+    <div class="storage-status loading" id="storageStatus">
+      <span class="storage-dot"></span>
+      <span class="storage-status-text">正在初始化存储...</span>
+    </div>
+    <div class="stats-bar" id="statsBar"></div>
   </div>
 
-  <!-- Stats -->
-  <div class="stats-bar" id="statsBar"></div>
-
-  <section class="memory-spotlight" id="memorySpotlight" aria-labelledby="memoryTitle">
-    <button class="memory-toggle mobile-only" id="memoryToggle" type="button" aria-expanded="false" aria-controls="memoryList" onclick="toggleMobileMemories()"><span id="memoryToggleLabel">银幕记忆</span><span id="memoryToggleAction">展开</span></button>
-    <div class="memory-heading"><h2 id="memoryTitle">🎞 银幕记忆 · 历史上的今天</h2><span id="memoryDate"></span></div>
+  <section class="memory-spotlight" id="memorySpotlight" aria-labelledby="memoryToggleLabel">
+    <button class="memory-toggle" id="memoryToggle" type="button" aria-expanded="false" aria-controls="memoryList" onclick="toggleMemories()">
+      <svg class="ui-icon" aria-hidden="true"><use href="#icon-history"/></svg>
+      <span id="memoryToggleLabel">银幕记忆</span>
+      <span id="memoryTitles" class="memory-titles"></span>
+      <span id="memoryToggleAction">展开</span>
+      <svg class="ui-icon chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
+    </button>
     <div class="memory-list" id="memoryList"></div>
   </section>
 
   <!-- Toolbar -->
   <div class="toolbar">
     <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="搜索电影名称、导演、评论..." oninput="render()">
+      <span class="search-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-search"/></svg></span>
+      <input type="text" id="searchInput" aria-label="搜索片名、导演、影评或标签" placeholder="搜索片名、导演、影评或标签" oninput="render()">
     </div>
     <button class="btn btn-ghost btn-sm mobile-only" id="mobileFilterToggle" type="button" aria-expanded="false" aria-controls="filterControls" onclick="toggleMobileFilters()">筛选 / 排序</button>
     <div class="filter-controls" id="filterControls">
-    <select class="filter-select" id="filterRating" onchange="render()">
+    <select class="filter-select" id="filterRating" aria-label="按评分筛选" onchange="render()">
       <option value="all">全部评分</option>
-      <option value="5">⭐⭐⭐⭐⭐ (5星)</option>
-      <option value="4">⭐⭐⭐⭐ (4星)</option>
-      <option value="3">⭐⭐⭐ (3星)</option>
-      <option value="2">⭐⭐ (2星)</option>
-      <option value="1">⭐ (1星)</option>
+      <option value="5">5 星</option>
+      <option value="4">4 星</option>
+      <option value="3">3 星</option>
+      <option value="2">2 星</option>
+      <option value="1">1 星</option>
     </select>
-    <select class="filter-select" id="filterTag" onchange="render()">
+    <select class="filter-select" id="filterTag" aria-label="按分类或标签筛选" onchange="render()">
       <option value="all">全部分类</option>
     </select>
-    <select class="filter-select" id="sortBy" onchange="render()">
+    <select class="filter-select" id="sortBy" aria-label="排序方式" onchange="render()">
       <option value="date-desc">最新观看</option>
       <option value="date-asc">最早观看</option>
       <option value="rating-desc">评分最高</option>
@@ -917,6 +1021,11 @@ body.gallery-open { overflow: hidden; }
           <input type="hidden" id="movieRating" value="0">
         </div>
       </div>
+      <div class="form-group">
+        <label class="form-label" for="movieComment">我的评论</label>
+        <textarea class="form-textarea" id="movieComment"
+                  placeholder="写下你的观影感受、评价和分析..." rows="4"></textarea>
+      </div>
       <section class="edit-watch-history" id="editWatchHistorySection" aria-labelledby="editWatchHistoryTitle">
         <div class="edit-watch-history-heading">
           <h3 id="editWatchHistoryTitle">历次观影记录</h3>
@@ -953,7 +1062,7 @@ body.gallery-open { overflow: hidden; }
               <strong>点击选择，或将一张 JPG、PNG、WebP 拖到这里</strong>
               <p>保留原始画质与元数据</p>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="selectImageButton" data-image-action onclick="selectReviewImage()">🖼️ 选择剧照</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="selectImageButton" data-image-action onclick="selectReviewImage()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 5-5 4 4"/></svg>选择剧照</button>
           </div>
           <div class="image-picker-preview">
             <div class="image-preview-frame">
@@ -970,11 +1079,6 @@ body.gallery-open { overflow: hidden; }
             </div>
           </div>
         </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="movieComment">我的评论</label>
-        <textarea class="form-textarea" id="movieComment"
-                  placeholder="写下你的观影感受、评价和分析..." rows="4"></textarea>
       </div>
       <details class="personal-fields">
         <summary>电影与我的关系（可选）</summary>
@@ -1061,8 +1165,8 @@ body.gallery-open { overflow: hidden; }
         </section>
         <div class="detail-actions">
           <button type="button" class="btn btn-ghost" onclick="openRewatchModal()">＋ 记录重看</button>
-          <button type="button" class="btn btn-ghost" onclick="editFromDetail()">✏️ 编辑影评</button>
-          <button type="button" class="btn btn-danger" onclick="deleteFromDetail()">🗑️ 删除影评</button>
+          <button type="button" class="btn btn-ghost" onclick="editFromDetail()">编辑影评</button>
+          <button type="button" class="btn btn-danger" onclick="deleteFromDetail()">删除影评</button>
           <button type="button" class="btn btn-primary" onclick="closeDetail()">关闭</button>
         </div>
       </div>
@@ -1156,10 +1260,10 @@ body.gallery-open { overflow: hidden; }
 <!-- First-run storage setup -->
 <div class="setup-overlay" id="setupOverlay">
   <div class="setup-card">
-    <div style="font-size:3rem;margin-bottom:10px;">🎬</div>
+    <svg class="ui-icon" style="width:44px;height:44px;margin-bottom:10px;color:var(--gold)" aria-hidden="true"><use href="#icon-film"/></svg>
     <h2>选择影评数据保存目录</h2>
     <p class="setup-desc">影评会保存为普通 JSON 文件，方便备份和迁移。软件本身不上传任何数据。</p>
-    <button class="btn btn-primary" id="chooseDirectoryButton" onclick="chooseDataDirectory()" disabled>📁 正在初始化...</button>
+    <button class="btn btn-primary" id="chooseDirectoryButton" onclick="chooseDataDirectory()" disabled>正在初始化...</button>
     <button class="btn btn-ghost" onclick="exitApp()">退出</button>
     <p class="setup-error" id="setupError"></p>
   </div>
@@ -1298,7 +1402,7 @@ function setBridgeReady(ready) {
   bridgeReady = ready;
   const button = document.getElementById('chooseDirectoryButton');
   button.disabled = !ready;
-  button.textContent = ready ? '📁 选择目录' : '📁 正在初始化...';
+  button.textContent = ready ? '选择目录' : '正在初始化...';
 }
 
 function base64ToBytes(value) {
@@ -1655,7 +1759,7 @@ function updateStorageUI() {
     el.className = 'storage-status file';
     el.innerHTML = `
       <span class="storage-dot"></span>
-      <span class="storage-status-text" title="${safePath}">📁 ${safePath}</span>
+      <span class="storage-status-text" title="${safePath}">${safePath}</span>
       <span class="storage-status-actions">
         <button class="btn-link" onclick="openDataDirectory()">打开目录</button>
         <button class="btn-link" onclick="chooseDataDirectory()">更换目录</button>
@@ -1701,6 +1805,66 @@ function detectDesktopBridge() {
 // ========================================================================
 // UI LOGIC
 // ========================================================================
+
+/* ===== Reading preferences and responsive tools ===== */
+function initArchiveTools() {
+  const trigger = document.getElementById('moreToolsButton');
+  const menu = document.getElementById('moreToolsMenu');
+  const group = trigger.parentElement;
+  const toggle = document.getElementById('lightThemeToggle');
+  const themeKey = 'movie-review.color-theme';
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  function applyTheme(light) {
+    toggle.checked = light;
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    themeMeta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  }
+
+  // No archive content is kept here. Some embedded browsers disable local storage.
+  let light = false;
+  try { light = localStorage.getItem(themeKey) === 'light'; } catch (_) {}
+  applyTheme(light);
+  toggle.addEventListener('change', () => {
+    applyTheme(toggle.checked);
+    try { localStorage.setItem(themeKey, document.documentElement.dataset.theme); } catch (_) {}
+  });
+
+  function setExpanded(open, restoreFocus = false) {
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    if (restoreFocus) trigger.focus({preventScroll: true});
+  }
+
+  trigger.addEventListener('click', () => setExpanded(menu.hidden));
+  // Restore focus before an action opens a dialog, so closing it leads back to a visible button.
+  menu.addEventListener('click', event => {
+    if (event.target.closest('button')) setExpanded(false, true);
+  }, true);
+  const dismissOutside = event => {
+    if (!menu.hidden && !group.contains(event.target)) setExpanded(false);
+  };
+  document.addEventListener('click', dismissOutside);
+  document.addEventListener('focusin', dismissOutside);
+  document.addEventListener('keydown', event => {
+    if (menu.hidden || event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    setExpanded(false, true);
+  });
+
+  const compact = matchMedia('(max-width: 800px)');
+  const taste = document.getElementById('tasteButton');
+  const annual = document.getElementById('annualButton');
+  function arrangeTools() {
+    const focus = document.activeElement;
+    setExpanded(false, menu.contains(focus) || focus === taste || focus === annual);
+    if (compact.matches) menu.prepend(taste, annual);
+    else group.before(taste, annual);
+  }
+  arrangeTools();
+  compact.addEventListener('change', arrangeTools);
+}
 
 /* ===== Stats ===== */
 function getRewatches(review) {
@@ -1751,18 +1915,25 @@ function getTodayMemoryData(now = new Date()) {
 
 function renderMemorySpotlight() {
   const section=document.getElementById('memorySpotlight'),list=document.getElementById('memoryList'),now=new Date(),data=getTodayMemoryData(now);
-  list.replaceChildren();const today=archiveNowParts(now);document.getElementById('memoryDate').textContent=`${today.month}月${today.day}日`;
+  list.replaceChildren();
   const appendCard=(review,kicker,meta,note)=>{const card=document.createElement('article');card.className='memory-card';const k=document.createElement('div');k.className='memory-card-kicker';k.textContent=kicker;const title=document.createElement('div');title.className='memory-card-title';title.textContent=review.title;const m=document.createElement('div');m.className='memory-card-meta';m.textContent=meta;card.append(k,title,m);if(note){const n=document.createElement('div');n.className='memory-card-note';n.textContent=note;card.append(n);}const actions=document.createElement('div');actions.className='memory-card-actions';const detail=document.createElement('button');detail.type='button';detail.className='btn btn-ghost btn-sm';detail.textContent='查看详情';detail.onclick=()=>openDetail(review.id);const rewatch=document.createElement('button');rewatch.type='button';rewatch.className='btn btn-primary btn-sm';rewatch.textContent='记录重看';rewatch.onclick=()=>openRewatchModal(review.id);actions.append(detail,rewatch);card.append(actions);list.append(card);};
   data.memories.forEach(item=>appendCard(item.review,`${item.yearsAgo} 年前的今天 · ${item.event.kind}`,`${formatDate(item.event.watchedAt.split('T')[0])}${item.event.rating?` · ${item.event.rating} 星`:''}`,item.event.feeling));
   if(!data.memories.length) data.suggestions.forEach(item=>appendCard(item.review,'今日重看建议',`已 ${item.daysAgo} 天未观看 · ${item.rating} 星`,item.latest.feeling||item.review.comment));
-  section.classList.toggle('visible',list.children.length>0);
-  document.getElementById('memoryToggleLabel').textContent=`${data.memories.length?'银幕记忆':'重看推荐'} · ${list.children.length} 部`;
+  section.classList.toggle('visible', list.children.length > 0);
+  const title = data.memories.length ? '银幕记忆 · 历史上的今天' : '重看推荐';
+  const unit = data.memories.length ? '条' : '部';
+  document.getElementById('memoryToggleLabel').textContent = `${title} · ${list.children.length} ${unit}`;
+  const today = archiveNowParts(now);
+  const names = [...list.querySelectorAll('.memory-card-title')].map(item => item.textContent);
+  if (data.memories.length) names.unshift(`${today.month}月${today.day}日`);
+  document.getElementById('memoryTitles').textContent = names.join('　·　');
+  if (!list.children.length) toggleMemories(false);
 }
 
-function toggleMobileMemories() {
-  const expanded=document.getElementById('memorySpotlight').classList.toggle('is-expanded');
-  document.getElementById('memoryToggle').setAttribute('aria-expanded',String(expanded));
-  document.getElementById('memoryToggleAction').textContent=expanded?'收起':'展开';
+function toggleMemories(expand = !document.getElementById('memorySpotlight').classList.contains('is-expanded')) {
+  document.getElementById('memorySpotlight').classList.toggle('is-expanded', expand);
+  document.getElementById('memoryToggle').setAttribute('aria-expanded', String(expand));
+  document.getElementById('memoryToggleAction').textContent = expand ? '收起' : '展开';
 }
 
 function toggleMobileFilters() {
@@ -2003,7 +2174,7 @@ async function exportPosterWall() {
         });
         drawPosterWallRating(ctx,review.rating,x,y+imageHeight+captions[index].ratingY);
         ctx.fillStyle='#a9afb8';ctx.font='14px sans-serif';
-        const viewed=review.date?`观看于 ${formatCompactDate(review.date)}  ·  `:'';
+        const viewed=review.date?`${getWatchCount(review)>1?'初看于':'观看于'} ${formatCompactDate(review.date)}  ·  `:'';
         ctx.fillText(`${viewed}已看 ${getWatchCount(review)} 次`,x,y+cardHeight-18);
       } else {
         const shade=ctx.createLinearGradient(0,y+cardHeight*.42,0,y+cardHeight);
@@ -2014,7 +2185,7 @@ async function exportPosterWall() {
         const title=review.title.length>18?review.title.slice(0,17)+'…':review.title;
         ctx.fillText(title,x+12,y+cardHeight-52,cardWidth-24);
         ctx.fillStyle='#c9c0bf';ctx.font='14px sans-serif';
-        ctx.fillText(`${formatCompactDate(review.date)} · ${getWatchCount(review)} 次观看`,x+12,y+cardHeight-23,cardWidth-24);
+        ctx.fillText(`${getWatchCount(review)>1?'初看 ':''}${formatCompactDate(review.date)} · ${getWatchCount(review)} 次观看`,x+12,y+cardHeight-23,cardWidth-24);
       }
       if(!landscape) { ctx.strokeStyle=review.rating>=5?'#d6b06a':'#57424a';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,cardWidth-2,cardHeight-2); }
       if(index%6===0) { button.textContent=`正在制作 ${index+1}/${items.length}`; await new Promise(resolve=>setTimeout(resolve,0)); }
@@ -2046,7 +2217,7 @@ function updateStats() {
 
   document.getElementById('statsBar').innerHTML = `
     <div class="stat-card"><div class="stat-value">${watchTotal}</div><div class="stat-label">观影总数</div></div>
-    <div class="stat-card"><div class="stat-value"><span class="stat-rating-symbol" aria-hidden="true">⭐ </span>${avgRating}</div><div class="stat-label">平均评分</div></div>
+    <div class="stat-card"><div class="stat-value stat-average">${avgRating}</div><div class="stat-label">平均评分</div></div>
     <div class="stat-card"><div class="stat-value">${monthCount}</div><div class="stat-label">本月观影</div></div>
     <div class="stat-card"><div class="stat-value">${tagSet.size}</div><div class="stat-label">涉及分类</div></div>
   `;
@@ -2264,9 +2435,14 @@ function renderEditWatchHistory(review) {
     label.textContent = `第 ${number} 次${isFirst ? ' · 初次观看' : ' · 重看'}`;
     const watchedDate = document.createElement('span');
     if (isFirst) watchedDate.dataset.editInitialWatchDate = 'true';
-    watchedDate.textContent = `📅 ${isFirst ? formatDate(watchedAt) : formatWatchedAt(watchedAt)}`;
+    watchedDate.textContent = `${isFirst ? formatDate(watchedAt) : formatWatchedAt(watchedAt)}`;
     meta.append(label, watchedDate);
-    if (rating) { const score=document.createElement('span'); score.textContent=`⭐ ${rating}`; meta.append(score); }
+    if (rating) {
+      const score = document.createElement('span');
+      score.className = 'rewatch-score';
+      score.textContent = `★ ${rating}`;
+      meta.append(score);
+    }
     item.append(meta);
     if (!isFirst) {
       const note = document.createElement('div');
@@ -2323,6 +2499,7 @@ function openModal(editId = null) {
   const editedReview = editId === null ? null : reviews.find(r => r.id === editId);
   document.querySelector('#movieForm .personal-fields').open = Boolean(editedReview && editedReview.personalContext);
   modalBaseline = reviewFormSnapshot();
+  overlay.querySelector('.modal').scrollTop = 0;
   overlay.classList.add('active');
 }
 
@@ -2355,7 +2532,7 @@ document.getElementById('modalOverlay').addEventListener('click', (e) => {
 
 document.getElementById('movieDate').addEventListener('input', event => {
   const watchedDate = document.querySelector('[data-edit-initial-watch-date]');
-  if (watchedDate) watchedDate.textContent = event.target.value ? `📅 ${formatDate(event.target.value)}` : '📅 尚未选择日期';
+  if (watchedDate) watchedDate.textContent = event.target.value ? `${formatDate(event.target.value)}` : '尚未选择日期';
 });
 document.getElementById('categoryInput').addEventListener('keydown', event => {
   if (event.key === 'Enter') { event.preventDefault(); addCategoryFromInput(); }
@@ -2759,9 +2936,14 @@ function renderRewatchHistory(review) {
     label.className = 'rewatch-entry-number';
     label.textContent = `第 ${number} 次${isFirst ? ' · 初次观看' : ' · 重看'}`;
     const date = document.createElement('span');
-    date.textContent = `📅 ${isFirst ? formatDate(watchedAt) : formatWatchedAt(watchedAt)}`;
+    date.textContent = `${isFirst ? formatDate(watchedAt) : formatWatchedAt(watchedAt)}`;
     meta.append(label, date);
-    if (rating) { const score=document.createElement('span'); score.textContent=`⭐ ${rating}`; meta.append(score); }
+    if (rating) {
+      const score = document.createElement('span');
+      score.className = 'rewatch-score';
+      score.textContent = `★ ${rating}`;
+      meta.append(score);
+    }
     if (!isFirst) {
       const actions = document.createElement('div');
       actions.className = 'rewatch-entry-actions';
@@ -2841,6 +3023,7 @@ function navigateDetail(direction) {
 function openDetail(id) {
   const review = reviews.find(item => item.id === id);
   if (!review) return;
+  if (detailReviewId !== review.id) document.querySelector('#detailOverlay .detail-scroll').scrollTop = 0;
   detailReviewId = review.id;
   document.getElementById('detailTitle').textContent = review.title;
   document.getElementById('detailRating').innerHTML = renderStars(review.rating);
@@ -2849,11 +3032,11 @@ function openDetail(id) {
   meta.replaceChildren();
   if (review.director) {
     const director = document.createElement('span');
-    director.textContent = `🎬 ${review.director}`;
+    director.textContent = `导演 · ${review.director}`;
     meta.appendChild(director);
   }
   const watched = document.createElement('span');
-  watched.textContent = `📅 ${formatDate(review.date)}`;
+  watched.textContent = `初看 · ${formatDate(review.date)}`;
   meta.appendChild(watched);
 
   const tags = document.getElementById('detailTags');
@@ -3480,12 +3663,16 @@ function closeGallery() {
   galleryDetailReturnTarget = null;
 }
 
-function clearGalleryFilters() {
+function clearReviewFilters() {
   document.getElementById('searchInput').value = '';
   document.getElementById('filterRating').value = 'all';
   document.getElementById('filterTag').value = 'all';
-  document.getElementById('sortBy').value = 'date-desc';
   render();
+}
+
+function clearGalleryFilters() {
+  document.getElementById('sortBy').value = 'date-desc';
+  clearReviewFilters();
   renderGallery(getVisibleReviews());
 }
 
@@ -3533,7 +3720,7 @@ function renderGallery(items) {
       <div class="gallery-card-rating">${renderStars(review.rating)}</div>
       <div class="gallery-card-content">
         <div class="gallery-card-title">${escapeHtml(review.title)}</div>
-        <div class="gallery-card-meta">📅 ${formatCompactDate(review.date)} · ${getWatchCount(review)} 次</div>
+        <div class="gallery-card-meta">${cardWatchLabel(review)}</div>
       </div>
     </article>
   `).join('');
@@ -3650,32 +3837,59 @@ function render() {
   renderGrid(getVisibleReviews());
 }
 
+// The card follows the latest viewing. Details keep the first watch and the full history.
+function cardWatchLabel(review) {
+  const count = getWatchCount(review);
+  const prefix = count > 1 ? '<span class="recent-prefix">最近 </span>' : '';
+  const day = escapeHtml(getLatestWatchDay(review).replaceAll('-', '/'));
+  return `${prefix}${day} · ${count} 次`;
+}
+
+function fallbackTone(title) {
+  const tones = ['#683640', '#275754', '#61452d', '#394c65', '#59415d'];
+  let index = 0;
+  for (const char of title) index = (index * 31 + char.codePointAt(0)) % tones.length;
+  return tones[index];
+}
+
 function renderGrid(items) {
   const grid = document.getElementById('movieGrid');
   if (items.length === 0) {
+    const noMatches = reviews.length > 0;
     grid.innerHTML = `
       <div class="empty-state" style="grid-column: 1 / -1;">
-        <div class="empty-icon">🎞️</div>
-        <p>还没有影评记录</p>
-        <p style="font-size:.8rem;margin-top:4px;">点击「写影评」开始记录你的观影体验吧</p>
+        <svg class="ui-icon" aria-hidden="true"><use href="${noMatches ? '#icon-search' : '#icon-film'}"/></svg>
+        <p role="status">${noMatches ? '没有找到匹配的电影' : '还没有影评记录'}</p>
+        ${noMatches
+          ? '<button type="button" class="btn btn-ghost" id="clearFiltersButton">清空搜索与筛选</button>'
+          : '<button type="button" class="btn btn-primary" onclick="openModal()">写影评</button>'}
       </div>`;
+    if (noMatches) document.getElementById('clearFiltersButton').onclick = () => {
+      clearReviewFilters();
+      document.getElementById('searchInput').focus({preventScroll: true});
+    };
     hydrateCardImages();
     return;
   }
 
-  grid.innerHTML = items.map(r => `
+  grid.innerHTML = items.map(r => {
+    const watchLabel = cardWatchLabel(r);
+    return `
     <div class="movie-card ${r.image ? 'has-image' : 'no-image'}" role="button" tabindex="0" data-review-id="${escapeHtml(r.id)}" aria-label="查看《${escapeHtml(r.title)}》影评详情">
-      <div class="card-visual ${r.image ? 'has-image' : 'no-image'}">
+      <div class="card-visual ${r.image ? 'has-image' : 'no-image'}"${r.image ? '' : ` style="--cover-glow:${fallbackTone(r.title)}"`}>
         ${r.image ? `
           <img class="card-image" data-card-image-path="${escapeHtml(r.image.path)}" alt="《${escapeHtml(r.title)}》剧照">
           <div class="card-image-loading">正在加载剧照</div>
           <div class="card-image-overlay"></div>
-        ` : `<div class="card-fallback-mark">✦</div>`}
+        ` : `<div class="card-fallback-mark" aria-hidden="true"><svg class="ui-icon"><use href="#icon-film"/></svg></div>`}
         <div class="card-rating-chip" role="img" aria-label="${r.rating ? `评分 ${r.rating} 星` : '未评分'}">${renderStars(r.rating, true) || '<span class="card-rating-unrated">未评分</span>'}</div>
         <div class="card-visual-copy">
           <div class="card-visual-title">${escapeHtml(r.title)}</div>
-          <div class="card-visual-meta">${r.director ? `🎬 ${escapeHtml(r.director)} · ` : ''}📅 ${formatDate(r.date)} · 已看 ${getWatchCount(r)} 次</div>
-          <div class="card-mobile-meta" aria-label="${formatDate(r.date)}，已观看 ${getWatchCount(r)} 次">${formatCompactDate(r.date)} · ${getWatchCount(r)} 次</div>
+          <div class="card-visual-meta">
+            ${r.director ? `<span class="card-director">${escapeHtml(r.director)} ·</span>` : ''}
+            <span class="card-date">${watchLabel}</span>
+          </div>
+          <div class="card-mobile-meta" aria-label="最近观看 ${escapeHtml(formatDate(getLatestWatchDay(r)))}，已观看 ${getWatchCount(r)} 次">${watchLabel}</div>
         </div>
       </div>
       <div class="card-body">
@@ -3686,13 +3900,14 @@ function renderGrid(items) {
           <div class="card-comment">${escapeHtml(r.comment)}</div>
         ` : `<div class="card-comment" style="color:var(--text3);font-style:italic;">还没有写评论</div>`}
         <div class="card-actions">
-          <button class="btn btn-ghost btn-sm" data-action="rewatch" data-id="${escapeHtml(r.id)}">＋ 记录重看</button>
-          <button class="btn btn-ghost btn-sm" data-action="edit" data-id="${escapeHtml(r.id)}">✏️ 编辑</button>
-          <button class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(r.id)}">🗑️ 删除</button>
+          <button class="btn btn-ghost btn-sm" data-action="rewatch" data-id="${escapeHtml(r.id)}"><svg class="ui-icon" aria-hidden="true"><use href="#icon-history"/></svg>记录重看</button>
+          <button class="btn btn-ghost btn-sm" data-action="edit" data-id="${escapeHtml(r.id)}">编辑</button>
+          <button class="btn btn-danger btn-sm" data-action="delete" data-id="${escapeHtml(r.id)}">删除</button>
         </div>
       </div>
     </div>
-  `).join('');
+    `;
+  }).join('');
   hydrateCardImages();
 }
 
@@ -3970,7 +4185,9 @@ function syncDialogState(overlay) {
       if (target) target.focus({preventScroll: true});
     }
   } else if (!active && dialogReturnFocus.has(overlay)) {
-    const previous = dialogReturnFocus.get(overlay);
+    const original = dialogReturnFocus.get(overlay);
+    // A tablet rotation can move the original toolbar button into the closed disclosure.
+    const previous = original?.closest('#moreToolsMenu[hidden]') ? document.getElementById('moreToolsButton') : original;
     dialogReturnFocus.delete(overlay);
     // The closing code may already have moved focus somewhere deliberate.
     if (!overlay.contains(document.activeElement) && document.activeElement !== document.body) return;
@@ -3994,6 +4211,7 @@ document.addEventListener('keydown', event => {
   else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
 });
 
+initArchiveTools();
 window.addEventListener('pywebviewready', initApp);
 RECOMMENDED_CATEGORIES.forEach(value => document.getElementById('categoryOptions').append(new Option(value, value)));
 initImageDropZone();

@@ -134,7 +134,7 @@ async function fixture(viewport = {}) {
       });
       const cards = capture.fills.filter(fill => fill.args[2] === 560 && fill.args[3] === 315).map(fill => {
         const [x, y] = fill.args, imageBottom = y + 315;
-        const footer = capture.text.find(text => text.x === x && text.y > imageBottom && /^(?:观看于 .+  ·  )?已看 \d+ 次$/.test(text.value));
+        const footer = capture.text.find(text => text.x === x && text.y > imageBottom && /^(?:(?:观看于|初看于) .+  ·  )?已看 \d+ 次$/.test(text.value));
         const bottom = footer.y + 18;
         const text = capture.text.filter(text => text.x >= x && text.x <= x + 560 && text.y > imageBottom && text.y < bottom);
         const stars = capture.paths.filter(paint => paint.closed && paint.points.length === 10 &&
@@ -398,6 +398,20 @@ try {
       assertCardTextFits(card.text, card.x, card.imageBottom, card.bottom);
     }
     assert.equal(await page(() => __qa.saves), 0);
+  });
+
+  await check('a rewatch shows its latest day on screen and labels the original date in both poster exports', async () => {
+    await fixture();
+    const result = await page(async () => {
+      const film = reviews.find(review => review.id === 'wide');
+      film.rewatches = [{watchedAt: '2026-12-27T19:00', feeling: '重看', rating: 4, createdAt: 42}];
+      renderAll();
+      const latest = document.querySelector('[data-gallery-review-id="wide"] .gallery-card-meta').textContent;
+      const caption = async style => (await __posterQA.capture(style)).text.find(item => item.value.includes('初看'))?.value;
+      return {latest, landscape: await caption('landscape'), portrait: await caption('portrait'), saves: __qa.saves};
+    });
+    assert.deepEqual(result, {latest: '最近 2026/12/27 · 2 次', landscape: '初看于 2026/10/23  ·  已看 2 次',
+      portrait: '初看 2026/10/23 · 2 次观看', saves: 0});
   });
 
   for (const width of [320, 390]) {

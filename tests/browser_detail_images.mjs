@@ -305,6 +305,8 @@ try {
   await check('original failure before a late thumbnail keeps visible preview feedback and a working retry', async () => {
     await fixture(2);
     const state = await page(async () => {
+      document.getElementById('lightThemeToggle').click();
+      const lightPage = getComputedStyle(document.documentElement).colorScheme;
       const q = __imageQA, imagePath = q.imagePath('a'), thumbnail = q.thumbs.get(imagePath);
       await q.until(() => !cardImageLoading.has(imagePath), 'fixture thumbnail finished');
       cardImageCache.delete(imagePath);
@@ -319,6 +321,7 @@ try {
       await q.finish('a', {fail: true});
       await q.until(() => document.getElementById('detailImageRetry'), 'original failed before thumbnail');
       const beforePreview = {empty: !document.getElementById('detailImage').hasAttribute('src'),
+        lightPage, imageScheme: getComputedStyle(document.getElementById('detailImageRetry')).colorScheme,
         feedbackVisible: q.visible(document.getElementById('detailImageState'))};
       releaseThumbnail();
       await q.until(() => document.getElementById('detailImage').src === thumbnail, 'late thumbnail displayed after failure');
@@ -336,7 +339,7 @@ try {
         requests: q.count('a'), previewRevoked: q.revoked.includes(thumbnail)};
     });
     const diagnostic = JSON.stringify(state);
-    assert.deepEqual(state.beforePreview, {empty: true, feedbackVisible: true}, diagnostic);
+    assert.deepEqual(state.beforePreview, {empty: true, feedbackVisible: true, lightPage: 'light', imageScheme: 'dark'}, diagnostic);
     assert.deepEqual(state.afterPreview, {src: state.thumbnail, feedbackVisible: true, previewExplained: true, retryVisible: true}, diagnostic);
     assert.ok(state.recovered && !state.previewRevoked, diagnostic); assert.equal(state.requests, 2, diagnostic);
   });

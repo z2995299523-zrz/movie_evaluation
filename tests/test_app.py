@@ -722,9 +722,14 @@ class FrontendImageDropTests(unittest.TestCase):
                 self.assertEqual(normalize_reviews([sample_review(categories=group)])[0]["categories"], group)
 
     def test_cinematic_archive_theme_is_consistent(self):
-        self.assertIn("--bg: #0d0b0c", self.html)
+        self.assertIn("--bg: #100f11", self.html)
+        self.assertIn("--surface: #1c1b1e", self.html)
+        self.assertIn("--reading: #ddd5cc", self.html)
         self.assertIn("--accent: #a44752", self.html)
-        self.assertIn("--gold: #d6b06a", self.html)
+        self.assertIn("--accent-hover: #b14e59", self.html)
+        self.assertIn("--accent-light: #e18a93", self.html)
+        self.assertIn("--gold: #e5bd77", self.html)
+        self.assertIn(':root[data-theme="light"]', self.html)
         self.assertIn("--graph-movie: #6fa7a1", self.html)
         self.assertIn("GRAPH_RING_COLORS = {5: '#d6b06a', 4: '#c15b66', 3: '#6fa7a1'}", self.html)
         self.assertIn("ctx.fillStyle='#f0c674'", self.html)
